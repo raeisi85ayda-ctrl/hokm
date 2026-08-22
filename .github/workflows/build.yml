@@ -34,18 +34,20 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Link SDK to Buildozer & Accept Licenses
+      - name: Install SDK Packages & Accept Licenses
         run: |
-          echo y | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" "platforms;android-34" "platform-tools"
-          
-          # ایجاد دایرکتوری و لینک دادن SDK به مسیر پیش‌فرض Buildozer
-          mkdir -p ~/.buildozer/android/platform
-          ln -s $ANDROID_HOME ~/.buildozer/android/platform/android-sdk
 
       - name: Build APK with Buildozer
+        env:
+          ANDROIDSDK: ${{ env.ANDROID_HOME }}
+          ANDROIDNDK: ${{ env.ANDROID_NDK_HOME }}
         run: |
           cd client
+          # تنظیم لایسنس‌ها برای عدم تلاش مجدد buildozer جهت دانلود SDK
+          mkdir -p ~/.buildozer/android/platform/android-sdk
+          cp -r $ANDROID_HOME/licenses ~/.buildozer/android/platform/android-sdk/ 2>/dev/null || true
           buildozer android debug
 
       - name: Upload APK Artifact
