@@ -21,16 +21,19 @@ jobs:
       - name: Install System Dependencies
         run: |
           sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip libffi-dev libssl-dev ccache libsdl2-dev autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake
+          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip libffi-dev libssl-dev ccache libsdl2-dev autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
+      - name: Pre-accept Android SDK Licenses
+        run: |
+          mkdir -p ~/.buildozer/android/platform/android-sdk/licenses
+          echo -e "\n893396150959900f02141072110e726bc3222d18\nd56f5187479451eabf01fb78af6d6235017d8614\n24333f8a6371724432d490b804829fe788033d90" > ~/.buildozer/android/platform/android-sdk/licenses/android-sdk-license
+          echo -e "\n84831b9409646a918e30573bab4c9c91346d8abd" > ~/.buildozer/android/platform/android-sdk/licenses/android-sdk-preview-license
+
       - name: Build APK with Buildozer
-        env:
-          ACCEPT_BUILD_TOOLS_LICENSES: y
         run: |
           cd client
-          # ارسال کاراکتر y برای پذیرش مستقیم لایسنس‌ها در اولین اجرا
           yes | buildozer android debug
 
       - name: Upload APK Artifact
