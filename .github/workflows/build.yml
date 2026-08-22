@@ -31,24 +31,27 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK Packages & Accept Licenses
+      - name: Pre-setup Buildozer Android SDK & cmdline-tools
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" "platforms;android-34" "platform-tools"
+          mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools
+          cd ~/.buildozer/android/platform/android-sdk/cmdline-tools
+          curl -s https://dl.google.com/android/repository/commandlinetools-linux-9441835_latest.zip -o commandlinetools.zip
+          unzip -q commandlinetools.zip
+          mv cmdline-tools latest 2>/dev/null || true
+          rm commandlinetools.zip
+          
+          # ساخت شورت‌کات جهت پشتیبانی از ساختار قدیمی SDK
+          mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
+          ln -s ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
+
+      - name: Accept Licenses
+        run: |
+          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/home/runner/.buildozer/android/platform/android-sdk --licenses || true
 
       - name: Build APK with Buildozer
-        env:
-          ANDROIDSDK: ${{ env.ANDROID_HOME }}
-          ANDROIDNDK: ${{ env.ANDROID_NDK_HOME }}
         run: |
           cd client
-          # تنظیم لایسنس‌ها برای عدم تلاش مجدد buildozer جهت دانلود SDK
-          mkdir -p ~/.buildozer/android/platform/android-sdk
-          cp -r $ANDROID_HOME/licenses ~/.buildozer/android/platform/android-sdk/ 2>/dev/null || true
-          buildozer android debug
+          yes | buildozer android debug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
