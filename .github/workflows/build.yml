@@ -13,44 +13,11 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Build with Buildozer
+        uses: ArtemSydoryk/buildozer-action@v1
         with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Install System Dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y git zip unzip python3-pip libffi-dev libssl-dev ccache libsdl2-dev autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.33
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Configure SDK Link for Buildozer
-        run: |
-          # پذیرش کلیه لایسنس‌ها در سیستم
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          
-          # ساخت مسیر اختصاصی buildozer و اتصال آن به SDK سیستم
-          mkdir -p ~/.buildozer/android/platform
-          ln -s $ANDROID_HOME ~/.buildozer/android/platform/android-sdk
-          
-          # ساخت ساختار پشتیبانی برای مسیرهای قدیمی sdkmanager جهت جلوگیری از خطای buildozer
-          mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
-          ln -s $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
-
-      - name: Build APK with Buildozer
-        run: |
-          cd client
-          yes | buildozer android debug
+          command: buildozer android debug
+          workdir: client
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
